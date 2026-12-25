@@ -25,6 +25,9 @@ ynh_script_progression "Upgrading source files..."
 # Upgrade documentation: https://docs.espocrm.com/administration/upgrading-manually/
 ynh_setup_source --dest_dir="$install_dir" --full_replace --keep="data custom client/custom"
 chmod 754 $install_dir/bin/command
+# data/ is kept, so data/cache still holds the metadata of the previous version. `migrate` loads it before
+# clearing the cache, and fails when upgrading to v10 with "Could not load 'dataCache' service."
+ynh_safe_rm "$install_dir/data/cache"
 ynh_exec_as_app $install_dir/bin/command migrate
 
 #=================================================
